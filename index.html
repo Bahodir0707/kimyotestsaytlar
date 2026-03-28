@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Umumiy Kimyo: Interaktiv Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+        body { font-family: 'Quicksand', sans-serif; }
+        .option-card:active { transform: scale(0.98); }
+    </style>
+</head>
+<body class="bg-indigo-50 min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden p-6 md:p-8">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+            <div class="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span class="text-4xl">🧪</span>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Umumiy Kimyo</h1>
+            <p class="text-gray-500 mb-8 leading-relaxed">Bilimingizni sinash uchun 15 ta oson savol. Tayyormisiz?</p>
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-indigo-200">
+                Boshlash
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span id="progress" class="text-xs font-bold uppercase tracking-wider text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">Savol: 1/15</span>
+                <div class="h-2 w-32 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 6.6%"></div>
+                </div>
+            </div>
+            
+            <h2 id="question-text" class="text-xl font-bold text-gray-800 mb-6 leading-tight min-h-[60px]"></h2>
+
+            <div id="options-container" class="space-y-3">
+                <!-- Options injected here -->
+            </div>
+
+            <div class="mt-8">
+                <button id="next-btn" onclick="nextQuestion()" disabled class="w-full bg-gray-100 text-gray-400 font-bold py-3 rounded-xl cursor-not-allowed transition-all">
+                    Keyingi savol
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center">
+            <div id="result-icon" class="text-6xl mb-4">🏆</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-1">Yakunlandi!</h2>
+            <p class="text-gray-500 mb-6">Sizning natijangiz:</p>
+            
+            <div class="inline-block bg-indigo-600 text-white rounded-2xl px-8 py-4 mb-8">
+                <span id="score-text" class="text-4xl font-bold">0 / 15</span>
+            </div>
+            
+            <p id="result-msg" class="text-gray-600 mb-8 px-4 font-medium"></p>
+            
+            <button onclick="location.reload()" class="w-full border-2 border-gray-200 hover:bg-gray-50 text-gray-700 font-bold py-3 rounded-xl transition-all">
+                Qayta urinish
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Suvning kimyoviy formulasi qaysi?", a: ["H2O2", "H2O", "HO2", "OH2"], c: 1 },
+            { q: "Havoning taxminan 78% qismini qaysi gaz tashkil qiladi?", a: ["Kislorod", "Vodorod", "Azot", "Argon"], c: 2 },
+            { q: "Atomning markazida nima joylashgan?", a: ["Elektron", "Yadro", "Molekula", "Kvant"], c: 1 },
+            { q: "Musbat zaryadlangan ion nima deyiladi?", a: ["Kation", "Anion", "Neytron", "Izotop"], c: 0 },
+            { q: "Osh tuzining kimyoviy nomi qaysi?", a: ["Kaliy xlorid", "Natriy xlorid", "Magniy sulfat", "Kalsiy karbonat"], c: 1 },
+            { q: "Davriy jadvalda 'Au' belgisi qaysi elementga tegishli?", a: ["Kumush", "Mis", "Oltin", "Alyuminiy"], c: 2 },
+            { q: "Neytral muhitda pH ko'rsatkichi nechaga teng?", a: ["0", "14", "7", "1"], c: 2 },
+            { q: "Vodorodning valentligi nechaga teng?", a: ["I", "II", "III", "IV"], c: 0 },
+            { q: "Eng yengil gazni aniqlang:", a: ["Geliy", "Kislorod", "Vodorod", "Azot"], c: 2 },
+            { q: "Kislotalar lakmus qog'ozini qaysi rangga bo'yaydi?", a: ["Ko'k", "Sariq", "Qizil", "Yashil"], c: 2 },
+            { q: "Uglerod (IV)-oksid formulasi qaysi?", a: ["CO", "CO2", "C2O", "CO3"], c: 1 },
+            { q: "Temirning lotincha nomi va belgisi qaysi?", a: ["Plumbum (Pb)", "Ferrum (Fe)", "Argentum (Ag)", "Cuprum (Cu)"], c: 1 },
+            { q: "Modda miqdori birligi nima?", a: ["Kilogramm", "Litrr", "Mol", "Metr"], c: 2 },
+            { q: "Davriy qonun kashfiyotchisi kim?", a: ["Lomonosov", "Mendeleyev", "Butlerov", "Dalton"], c: 1 },
+            { q: "Molekula nimalardan tashkil topgan?", a: ["Faqat protonlardan", "Atomlardan", "Faqat elektronlardan", "Hujayralardan"], c: 1 }
+        ];
+
+        let current = 0;
+        let score = 0;
+        let selected = null;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            selected = null;
+            const q = questions[current];
+            document.getElementById('progress').innerText = `Savol: ${current + 1}/${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((current + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-card w-full text-left p-4 rounded-2xl border-2 border-gray-100 hover:border-indigo-200 hover:bg-indigo-50 transition-all font-medium text-gray-700";
+                btn.innerHTML = `<span class="inline-block w-8 h-8 bg-gray-100 rounded-lg text-center leading-8 mr-3 text-sm text-gray-500">${String.fromCharCode(65 + i)}</span> ${opt}`;
+                btn.onclick = () => select(i, btn);
+                container.appendChild(btn);
+            });
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "w-full bg-gray-100 text-gray-400 font-bold py-3 rounded-xl cursor-not-allowed transition-all";
+        }
+
+        function select(index, el) {
+            selected = index;
+            document.querySelectorAll('.option-card').forEach(b => {
+                b.classList.remove('border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-100');
+                b.classList.add('border-gray-100');
+            });
+            el.classList.remove('border-gray-100');
+            el.classList.add('border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-100');
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl cursor-pointer shadow-lg shadow-indigo-100 transition-all";
+        }
+
+        function nextQuestion() {
+            if (selected === questions[current].c) score++;
+            
+            current++;
+            if (current < questions.length) {
+                loadQuestion();
+            } else {
+                finish();
+            }
+        }
+
+        function finish() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('score-text').innerText = `${score} / ${questions.length}`;
+            
+            const msg = document.getElementById('result-msg');
+            const icon = document.getElementById('result-icon');
+            
+            if (score === 15) {
+                msg.innerText = "Siz ajoyib natija ko'rsatdingiz! Kimyo bo'yicha bilimingiz mukammal.";
+                icon.innerText = "👑";
+            } else if (score >= 10) {
+                msg.innerText = "Yaxshi natija! Ko'proq o'qishda davom eting.";
+                icon.innerText = "🌟";
+            } else {
+                msg.innerText = "Hali o'rganadigan narsalar ko'p. Qayta urinib ko'ring!";
+                icon.innerText = "📚";
+            }
+        }
+    </script>
+</body>
+</html>
